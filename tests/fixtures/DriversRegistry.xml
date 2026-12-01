@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DriversRegistry xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Data>  
+<DriverRegistrationData DriverDll="MAGLUMI" SystemName="54132d1e-e14b-4d82-b9d6-a257b797dfa8">
+	<Devices>
+         <DeviceData Name="Maglumi" SystemName="a6bab975-e2c8-4179-9979-93f624110f8e" WorkMode="RequestByBarcode" AddressType="BySampleBarcode">
+     	   <SettingsType>AstmDriver.AstmDriverSettings</SettingsType>
+           <SettingsAssembly>AstmDriver, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</SettingsAssembly>
+     	   <SettingsData>&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;AstmDriverSettings IsCustomAstmFields="False" SenderId="Lis" ReceiverId="Maglumi X3" AccessPassword="" Encoding="windows-1251"&gt;
+  &lt;HardwareSettings HardwareType="TcpIp" Mode="Server" Host="192.0.2.217" Port="3001" /&gt;
+  &lt;FieldsCustomization PatientIDField="PracticeAssignedPatientID" BiomaterialIDField="SpecimenId" SpecimenIDField="SpecimenId" AdditionalPatientDataField="PracticeAssignedPatientID" AdditionalOrderDataField="SpecimenId" /&gt;
+&lt;/AstmDriverSettings&gt;</SettingsData>
+       </DeviceData>
+      </Devices>
+    </DriverRegistrationData>
+	
+<!--DriverRegistrationData DriverDll="A25" SystemName="b06c5e7d-2dbe-461a-83c5-26bf9ca87fa1">
+      <Devices>
+        <DeviceData Name="A25" SystemName="ed59f2bc-2ac8-4d6f-a20c-5b55f961cda2" WorkMode="OnlySendResults" Options="None">
+          <SettingsType>A25.A25DriverSettings</SettingsType>
+          <SettingsAssembly>A25, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</SettingsAssembly>
+          <SettingsData>&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;A25DriverSettings DeviceID="0" Encoding="utf-8"&gt;
+  &lt;HardwareSettings HardwareType="File" DeleteAfterRead ="False" Folder2Read = "F:\Alpaca\Test\In" Folder2Write = "F:\Alpaca\Test\Out" ReadPeriodInSeconds = "5" File2WriteNameMask = "file.txt"  /&gt;
+&lt;/AstmDriverSettings&gt;</SettingsData>
+        </DeviceData>
+      </Devices>
+    </DriverRegistrationData-->
+    
+<DriverRegistrationData DriverDll="BIOSSAYS240" SystemName="efb80ac9-dd45-44db-8349-e54e0363a532">
+	<Devices>
+         <DeviceData Name="Biossays240" SystemName="1b8dfc87-a66e-42d0-aa52-d4f281f81994" WorkMode="RequestByBarcode" AddressType="BySampleBarcode">
+     	   <SettingsType>AstmDriver.AstmDriverSettings</SettingsType>
+           <SettingsAssembly>AstmDriver, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</SettingsAssembly>
+     	   <SettingsData>&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;AstmDriverSettings IsCustomAstmFields="False" SenderId="Lis" ReceiverId="MaglumiBio" AccessPassword="" Encoding="windows-1251"&gt;
+  &lt;HardwareSettings HardwareType="TcpIp" Mode="Server" Host="192.0.2.217" Port="3002" /&gt;
+  &lt;FieldsCustomization PatientIDField="PracticeAssignedPatientID" BiomaterialIDField="SpecimenId" SpecimenIDField="SpecimenId" AdditionalPatientDataField="PracticeAssignedPatientID" AdditionalOrderDataField="SpecimenId" /&gt;
+&lt;/AstmDriverSettings&gt;</SettingsData>
+       </DeviceData>
+      </Devices>
+    </DriverRegistrationData>	
+<DriverRegistrationData DriverDll="BC5300" SystemName="b06c5e7d-2dbe-461a-83c5-26bf9ca87fa1">
+      <Devices>
+        <DeviceData Name="Mindray BC-5300" SystemName="ed59f2bc-2ac8-4d6f-a20c-5b55f961cda2" WorkMode="RequestByBarcode" Options="" AddressType="BySampleBarcode">
+          <SettingsType>HL7Driver.HL7DriverSettings</SettingsType>
+          <SettingsAssembly>HL7Driver, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</SettingsAssembly>
+          <SettingsData>&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;HL7DriverSettings ApplicationId="LIS" FacilityId="BC5300" Encoding="utf-8"&gt;
+  &lt;HardwareSettings HardwareType="TcpIp" Mode="Server" Host="localhost" Port="5101" /&gt;
+&lt;/HL7DriverSettings&gt;</SettingsData>
+        </DeviceData>
+      </Devices>	
+    </DriverRegistrationData>
+    <DriverRegistrationData DriverDll="SCAHL7" SystemName="00520052-05">
+      <Devices>
+        <DeviceData Name="ScaHL7" SystemName="00520052-05-1" WorkMode="RequestByBarcode" Options="" AddressType="BySampleBarcode">
+          <SettingsType>SCAHL7.SCAHL7DriverSettings</SettingsType>
+          <SettingsAssembly>SCAHL7, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</SettingsAssembly>
+          <SettingsData>&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;SCAHL7DriverSettings ApplicationId="SCA" FacilityId="SCA" Encoding="utf-8"&gt;
+  &lt;HardwareSettings HardwareType="TcpIp" Mode="Server" Host="localhost" Port="7505" /&gt;
+&lt;SecondaryHardware HardwareType="TcpIp" Mode="Client" Host="192.0.2.222" Port="8901" /&gt;
+&lt;/SCAHL7DriverSettings&gt;</SettingsData>
+        </DeviceData>
+      </Devices>
+    </DriverRegistrationData>
+
+  <DriverRegistrationData DriverDll="BC780" SystemName="935d14c2-ac88-4bdd-9151-5480a9faba10">
+      <Devices>
+        <DeviceData Name="Mindray BC780" SystemName="52d2e6df-9472-4cd1-8cdf-be7715e2f227" WorkMode="OnlySendResults" Options="None" AddressType="BySampleBarcode" AutoCreateDirectiveIdDepartment="11">
+          <SettingsType>HL7Driver.HL7DriverSettings</SettingsType>
+          <SettingsAssembly>HL7Driver, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</SettingsAssembly>
+          <SettingsData>&lt;?xml version="1.0" encoding="utf-16"?&gt;
+&lt;HL7DriverSettings ApplicationId="LIS" FacilityId="Mindray" Encoding="utf-8"&gt;
+  &lt;HardwareSettings HardwareType="TcpIp" Mode="Client" Host="192.0.2.88" Port="5100"/&gt;
+&lt;/HL7DriverSettings&gt;</SettingsData>
+        </DeviceData>
+      </Devices>
+    </DriverRegistrationData>
+  </Data>
+</DriversRegistry>

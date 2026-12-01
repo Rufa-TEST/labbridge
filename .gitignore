@@ -1,0 +1,9 @@
+data/*
+!data/.gitkeep
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# логи приборов могут содержать данные пациентов — не коммитим
+tests/fixtures/*.log
+data/logs/

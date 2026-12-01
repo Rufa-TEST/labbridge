@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabBridge — приборы ↔ Alpaca</title>
+<link rel="icon" href="data:,">
+<!--BOOT-->
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2430;--mut:#6b7686;--line:#e2e7ee;--ok:#1a9d57;--warn:#d98a00;--err:#d6392f;--acc:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#101828;color:#fff;display:flex;align-items:center;gap:18px;padding:0 20px;height:52px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.2px}
+nav{display:flex;gap:2px;height:100%}
+nav button{background:none;border:0;color:#b8c2d3;padding:0 14px;cursor:pointer;font:inherit;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:var(--acc)}
+nav button .b{background:var(--err);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:5px}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:12px;font-size:12px;background:#ffffff1c}
+.dot{width:9px;height:9px;border-radius:50%;background:#8893a5;display:inline-block}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.err{background:var(--err)}
+main{max-width:1200px;margin:18px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+h2{font-size:15px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mut{color:var(--mut)}.small{font-size:12px}
+button.btn{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer;font:inherit}
+button.btn.ghost{background:#eef2f8;color:var(--ink)}button.btn.red{background:var(--err)}
+button.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #cdd5e1;border-radius:7px;background:#fff;min-width:0}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;position:sticky;top:52px;background:var(--card)}
+td.mono,pre{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+pre{background:#0f1726;color:#d6e2f5;padding:10px;border-radius:8px;overflow:auto;max-height:420px;margin:0;white-space:pre-wrap}
+.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:12px;background:#eef2f8}
+.tag.sent{background:#dcf5e7;color:#0d6b3a}.tag.error,.tag.failed{background:#fde2df;color:#a3241b}
+.tag.unmapped,.tag.no_order{background:#fff0d1;color:#8a5a00}.tag.new{background:#e0eaff;color:#1d4ed8}
+.devhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0;font-size:13px}
+.kv span:nth-child(odd){color:var(--mut)}
+dialog{border:0;border-radius:12px;padding:20px;width:min(640px,94vw);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .full{grid-column:1/-1}
+.warnbox{background:#fff6e0;border:1px solid #f0d08a;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.hide{display:none}
+/* дашборд */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .l{font-size:12px;color:var(--mut)}.tile .v{font-size:26px;font-weight:600;line-height:1.2;margin-top:2px}
+.tile .s{font-size:12px;color:var(--mut);margin-top:2px}
+.tile .st{font-size:12px;margin-top:2px;font-weight:600}
+.st.good{color:#006c10}.st.warn{color:#8a5a00}.st.bad{color:#a3241b}
+.seg{display:inline-flex;background:#eef2f8;border-radius:8px;padding:2px}
+.seg button{border:0;background:none;padding:4px 12px;border-radius:6px;cursor:pointer;font:inherit;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}
+.chartbox{position:relative}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox .tip{position:absolute;pointer-events:none;background:#101828;color:#fff;border-radius:7px;padding:6px 10px;font-size:12px;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .1s}
+.chartbox .tip.on{opacity:1}
+.hbar{display:grid;grid-template-columns:110px 1fr 46px;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.hbar .t{height:10px;background:#eef2f8;border-radius:5px;overflow:hidden}
+.hbar .t i{display:block;height:100%;background:#257de0;border-radius:0 4px 4px 0}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.cols2{grid-template-columns:1fr}}
+.toast{position:fixed;right:18px;bottom:18px;background:#101828;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;max-width:420px}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 LabBridge</h1>
+  <nav id="nav"></nav>
+  <div class="sp"></div>
+  <span class="pill"><span class="dot" id="adot"></span><span id="atext">Alpaca</span></span>
+</header>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT = t => t ? new Date(t*1000).toLocaleString('ru-RU') : '—';
+const ago = t => { if(!t) return '—'; const s=Math.max(0,Date.now()/1000-t|0); if(s<60) return s+' с назад'; if(s<3600) return (s/60|0)+' мин назад'; if(s<86400) return (s/3600|0)+' ч назад'; return (s/86400|0)+' дн назад'; };
+// Канал WebSocket: после загрузки страницы все запросы идут по одному постоянному соединению
+// (лимит запросов/соединений на VPN-шлюзе). Если канал недоступен — обычный fetch.
+let ws=null, wsReady=false, wsId=0, wsFail=0; const wsPend=new Map();
+function wsConnect(){
+  if(!window.WebSocket) return;
+  try{ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'); }catch(e){ return; }
+  ws.onopen=()=>{ wsReady=true; wsFail=0; };
+  ws.onmessage=ev=>{ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } const p=wsPend.get(m.id); if(p){ wsPend.delete(m.id); p(m); } };
+  ws.onclose=()=>{ wsReady=false; wsPend.forEach(p=>p({s:0})); wsPend.clear(); wsFail++;
+    if(wsFail<=5) setTimeout(wsConnect, Math.min(60000, 3000*wsFail*wsFail)); };
+  ws.onerror=()=>{};
+}
+function wsCall(method,path,body){
+  return new Promise(res=>{ const id=++wsId; const t=setTimeout(()=>{ wsPend.delete(id); res({s:0}); },20000);
+    wsPend.set(id,m=>{ clearTimeout(t); res(m); });
+    try{ ws.send(JSON.stringify({id,m:method,p:path,b:body===undefined?null:body})); }catch(e){ clearTimeout(t); wsPend.delete(id); res({s:0}); } });
+}
+async function api(path, opt={}) {
+  const o = {...opt};
+  const method=(o.method||'GET').toUpperCase();
+  if (wsReady && !(o.body instanceof FormData)) {
+    const m = await wsCall(method, '/api'+path, o.body);
+    if (m.s) {
+      if (m.s>=400) { const j=m.d||{}; throw new Error(typeof j.detail==='string' ? j.detail : JSON.stringify(j.detail||j)); }
+      return m.d;
+    }
+    // канал оборвался на этом вызове — повторяем обычным запросом
+  }
+  if (o.body && !(o.body instanceof FormData)) { o.headers = {'Content-Type':'application/json'}; o.body = JSON.stringify(o.body); }
+  const r = await fetch('/api'+path, o);
+  if (!r.ok) { let m = r.statusText; try { const j = await r.json(); m = typeof j.detail==='string' ? j.detail : JSON.stringify(j.detail); } catch(e){} throw new Error(m); }
+  return r.json();
+}
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),3500); }
+async function act(fn){ try { return await fn(); } catch(e){ toast('Ошибка: '+e.message); } }
+
+const STATUS_RU = {listening:['Ждёт прибор','ok'],connected:['Подключён','ok'],connecting:['Подключение…','warn'],error:['Нет связи','err'],stopped:['Остановлен',''],disabled:['Отключён','']};
+const RES_RU = {new:'в очереди',sent:'отправлен',error:'ошибка связи',failed:'не доставлен',unmapped:'нет привязки',no_order:'нет заказа'};
+let tab = location.hash.slice(1) || 'devices', S = null;
+const TABS = [['devices','Приборы'],['dash','Дашборд'],['results','Результаты'],['dict','Справочники'],['log','Журнал'],['settings','Настройки']];
+
+function renderNav(){
+  const bad = S ? (S.totals.unmapped||0)+(S.totals.no_order||0)+(S.totals.failed||0)+(S.totals.error||0) : 0;
+  $('#nav').innerHTML = TABS.map(([k,n]) => `<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}${k==='results'&&bad?`<span class="b">${bad}</span>`:''}</button>`).join('');
+}
+function go(t){ tab=t; location.hash=t; renderNav(); render(); }
+
+async function refreshStatus(){
+  try { S = await api('/status'); } catch(e){ return; }
+  applyStatus();
+}
+function applyStatus(){
+  const a=S.alpaca, d=$('#adot');
+  d.className='dot '+(a.online===true?'ok':a.online===false?'err':a.configured?'warn':'');
+  $('#atext').textContent = a.online===true?'Alpaca: на связи':a.online===false?'Alpaca: нет связи':a.configured?'Alpaca: не проверялась':'Alpaca: не настроена';
+  renderNav();
+}
+
+
+// ------------------------------------------------------------------ Дашборд
+let dp = 'today', DD = null;
+function dashRange(){
+  const now=new Date(), tz=now.getTimezoneOffset(), mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()/1000;
+  if(dp==='24h') return {since:Date.now()/1000-86400, bucket:3600, tz};
+  if(dp==='7d')  return {since:mid-6*86400, bucket:86400, tz};
+  return {since:mid, bucket:3600, tz};
+}
+const nf = n => (n||0).toLocaleString('ru-RU');
+function dur(s){ if(s==null) return '—'; if(s<1) return '<1 с'; if(s<90) return Math.round(s)+' с'; if(s<5400) return Math.round(s/60)+' мин'; return (s/3600).toFixed(1)+' ч'; }
+function niceMax(v){ const x=Math.max(1,v/4), p=Math.pow(10,Math.floor(Math.log10(x))), f=x/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p*4; }  // 4 деления по целому шагу: 4, 8, 20, 40…
+function chartSvg(series, bucket){
+  const W=1100,H=250,L=40,R=8,T=10,B=26, iw=W-L-R, ih=H-T-B, n=series.length||1;
+  const mx=niceMax(Math.max(1,...series.map(b=>b.received))), step=iw/n, bw=Math.min(24, Math.max(3, step-2));
+  const y=v=>T+ih-(v/mx)*ih, lab=t=>{ const d=new Date(t*1000); return bucket>=86400? d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}) : d.getHours()+':00'; };
+  const every=Math.ceil(n/ (bucket>=86400?7:12));
+  let g='';
+  for(let i=0;i<=4;i++){ const v=mx*i/4, yy=y(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e2e7ee" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#6b7686">${Math.round(v)}</text>`; }
+  series.forEach((b,i)=>{ const cx=L+step*i+step/2, x=cx-bw/2, h=(b.received/mx)*ih, yy=T+ih-h, r=Math.min(4,bw/2,h);
+    if(b.received>0) g+=`<path d="M${x},${T+ih} V${yy+r} Q${x},${yy} ${x+r},${yy} H${x+bw-r} Q${x+bw},${yy} ${x+bw},${yy+r} V${T+ih} Z" fill="#257de0"/>`;
+    g+=`<rect x="${L+step*i}" y="${T}" width="${step}" height="${ih+B-4}" fill="transparent" data-i="${i}" class="hit"/>`;
+    if(i%every===0) g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6b7686">${lab(b.t)}</text>`; });
+  g+=`<line x1="${L}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}" stroke="#cdd5e1" stroke-width="1"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Принято результатов по ${bucket>=86400?'дням':'часам'}">${g}</svg>`;
+}
+function tile(l,v,sub,st,sm){ return `<div class="tile"><div class="l">${l}</div><div class="v"${sm?' style="font-size:20px;line-height:1.5"':''}>${v}</div>${st?`<div class="st ${st[0]}">${st[1]}</div>`:''}${sub?`<div class="s">${sub}</div>`:''}</div>`; }
+async function renderDash(keep){
+  if(!keep) $('#main').innerHTML=`<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Дашборд</h2><div class="sp"></div>
+    <div class="seg" id="dseg">${[['today','Сегодня'],['24h','24 часа'],['7d','7 дней']].map(([k,t])=>`<button data-p="${k}" class="${dp===k?'on':''}" onclick="dp='${k}';renderDash(0)">${t}</button>`).join('')}</div></div><div id="dbody"></div>`;
+  const rg=dashRange();
+  let D; try{ D=await api(`/dashboard?since=${rg.since}&tz=${rg.tz}&bucket=${rg.bucket}`); }catch(e){ if(!DD) $('#dbody').innerHTML='<div class="card">Не удалось загрузить: '+esc(e.message)+'</div>'; return; }
+  DD=D; const w=D.window, att=D.backlog.total, q=D.queue;
+  const pct = w.received? Math.round(w.sent*100/w.received) : null;
+  const tiles = [
+    tile('Принято результатов', nf(w.received), nf(w.samples)+' проб'),
+    tile('Отправлено в Alpaca', nf(w.sent), pct==null?'':pct+'% от принятых'),
+    tile('В очереди', nf(q.pending), q.pending&&q.oldest?'старейший: '+ago(q.oldest):'очередь пуста', q.pending?['warn','⏳ ждёт отправки']:['good','✔ пусто']),
+    tile('Требуют внимания', nf(att), att?[['нет привязки',D.backlog.unmapped],['нет заказа',D.backlog.no_order],['не доставлено',D.backlog.failed]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · '):'проблем нет', att?['bad','✖ нужно действие']:['good','✔ всё в порядке']),
+    tile('Задержка доставки', dur(D.lag.median), D.lag.n?'95% быстрее '+dur(D.lag.p95):'нет данных'),
+    tile('Alpaca', D.alpaca.online===true?'на связи':D.alpaca.online===false?'нет связи':D.alpaca.configured?'не проверялась':'не настроена', D.alpaca.error?esc(D.alpaca.error).slice(0,80):'',
+         D.alpaca.online===true?['good','✔ работает']:D.alpaca.online===false?['bad','✖ недоступна']:['warn','⚠ проверьте настройки'], true)
+  ].join('');
+  const devRows=D.devices.map(d=>{ const st=STATUS_RU[d.status]||[d.status,''];
+    return `<tr><td><b>${esc(d.name)}</b><div class="small mut">${d.protocol.toUpperCase()}</div></td><td><span class="dot ${st[1]}"></span> ${st[0]}${d.status==='error'&&d.last_error?`<div class="small" style="color:var(--err)">${esc(d.last_error).slice(0,70)}</div>`:''}</td>
+      <td class="small">${ago(d.last_rx||d.last||0)}</td><td>${nf(d.received)}</td><td>${nf(d.sent)}</td><td>${d.pending?`<span class="tag new">${d.pending}</span>`:'0'}</td><td>${d.problem?`<span class="tag unmapped">${d.problem}</span>`:'0'}</td></tr>`; }).join('');
+  const mxT=Math.max(1,...D.tests.map(t=>t.n));
+  const tbl=`<details style="margin-top:8px"><summary class="mut small">Таблица данных</summary><table><tr><th>${D.bucket>=86400?'День':'Час'}</th><th>Принято</th><th>Отправлено</th><th>В очереди</th><th>Проблемы</th></tr>${D.series.map(b=>`<tr><td class="small">${new Date(b.t*1000).toLocaleString('ru-RU',D.bucket>=86400?{day:'numeric',month:'short'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${b.received}</td><td>${b.sent}</td><td>${b.pending}</td><td>${b.problem}</td></tr>`).join('')}</table></details>`;
+  $('#dbody').innerHTML=`<div class="tiles">${tiles}</div>
+    <div class="card"><div class="row"><h2 style="margin:0">Принято результатов по ${D.bucket>=86400?'дням':'часам'}</h2><div class="sp"></div><span class="mut small">${nf(w.received)} за период</span></div>
+      <div class="chartbox" id="cbox">${chartSvg(D.series,D.bucket)}<div class="tip" id="ctip"></div></div>${tbl}</div>
+    <div class="card"><h2>Приборы</h2><table><tr><th>Прибор</th><th>Связь</th><th>Последние данные</th><th>Принято</th><th>Отправлено</th><th>В очереди</th><th>Проблемы</th></tr>${devRows||'<tr><td colspan="7" class="mut">Приборов нет</td></tr>'}</table></div>
+    <div class="cols2"><div class="card"><h2>Частые тесты</h2>${D.tests.map(t=>`<div class="hbar"><span title="${esc(t.code)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.code)}</span><span class="t"><i style="width:${Math.max(2,t.n*100/mxT)}%"></i></span><span class="mut small" style="text-align:right">${t.n}</span></div>`).join('')||'<div class="mut">Пока нет данных за период</div>'}</div>
+      <div class="card"><h2>Последние ошибки и предупреждения</h2>${D.events.map(e=>`<div style="margin-bottom:8px"><span class="tag ${e.level==='error'?'error':'unmapped'}">${e.level==='error'?'✖ ошибка':'⚠ внимание'}</span> <span class="small mut">${fmtT(e.ts)}${e.device?' · '+esc(e.device):''}</span><div class="small" style="white-space:pre-wrap">${esc(e.message)}</div></div>`).join('')||'<div class="mut">✔ Ошибок нет</div>'}</div></div>`;
+  const box=$('#cbox'), tip=$('#ctip');
+  box.querySelectorAll('.hit').forEach(r=>{ r.onmouseenter=ev=>{ const b=D.series[+r.dataset.i], d=new Date(b.t*1000);
+      tip.innerHTML=`<b>${d.toLocaleString('ru-RU',D.bucket>=86400?{day:'numeric',month:'long'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><br>принято ${b.received} · отправлено ${b.sent}`+(b.pending?` · в очереди ${b.pending}`:'')+(b.problem?` · проблемы ${b.problem}`:'');
+      const rb=r.getBoundingClientRect(), bb=box.getBoundingClientRect(); tip.style.left=(rb.left-bb.left+rb.width/2)+'px'; tip.style.top=(rb.top-bb.top+8)+'px'; tip.classList.add('on'); };
+    r.onmouseleave=()=>tip.classList.remove('on'); });
+}
+
+// ------------------------------------------------------------------ Приборы
+function devCard(d){
+  const rt = d.runtime||{}, st = STATUS_RU[rt.status]||[rt.status,''];
+  const c = d.counts||{}, pend=(c.new||0)+(c.error||0), prob=(c.unmapped||0)+(c.no_order||0)+(c.failed||0);
+  return `<div class="card">
+   <div class="devhead"><div><b>${esc(d.name)}</b><div class="mut small">${d.protocol.toUpperCase()} · ${d.mode==='server'?'слушает порт '+d.port:'подключается к '+esc(d.host)+':'+d.port}</div></div>
+   <span class="pill" style="background:#eef2f8;color:var(--ink)"><span class="dot ${st[1]}"></span>${st[0]}</span></div>
+   <div class="kv">
+     <span>Прибор</span><span>${esc(rt.peer||'—')}</span>
+     <span>Последние данные</span><span>${ago(rt.last_rx)}</span>
+     <span>Принято / результатов</span><span>${rt.rx_msgs||0} / ${rt.results_in||0}</span>
+     <span>Отправлено в Alpaca</span><span>${c.sent||0}${pend?` · <span class="tag new">в очереди ${pend}</span>`:''}${prob?` · <span class="tag unmapped">требуют внимания ${prob}</span>`:''}</span>
+     ${rt.status==='error'&&rt.last_error?`<span>Причина</span><span style="color:var(--err)">${esc(rt.last_error)}</span>`:''}
+     ${d.protocol==='astm'&&rt.flavor?`<span>Диалект ASTM</span><span>${{standard:'стандарт',maglumi:'Maglumi (+0x30)',raw:'без номеров и CRC'}[rt.flavor]||rt.flavor}</span>`:''}
+   </div>
+   ${d.notes?`<div class="mut small">${esc(d.notes)}</div>`:''}
+   <div class="row" style="margin-top:8px">
+     <button class="btn ghost" onclick="editDev(${d.id})">Настроить</button>
+     <button class="btn ghost" onclick="checkDev(${d.id},'${esc(d.name)}')">Проверить связь</button>
+     <button class="btn ghost" onclick="restartDev(${d.id})">Перезапустить</button>
+     <button class="btn ghost" onclick="showRaw(${d.id},'${esc(d.name)}')">Обмен</button>
+   </div></div>`;
+}
+async function renderDevices(){
+  const ds = S?.devices||[];
+  $('#main').innerHTML = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Приборы</h2><div class="sp"></div>
+     <button class="btn ghost" onclick="importReg()">Импорт из DriversRegistry.xml</button>
+     <button class="btn" onclick="editDev(0)">+ Добавить прибор</button></div>
+     ${ds.length?`<div class="grid">${ds.map(devCard).join('')}</div>`:`<div class="card">Приборов нет. Импортируйте <b>DriversRegistry.xml</b> из DriversManager или добавьте вручную.</div>`}`;
+}
+function editDev(id){
+  const d = id ? S.devices.find(x=>x.id===id) : {name:'',protocol:'astm',mode:'server',host:'0.0.0.0',port:'',encoding:'windows-1251',sender_id:'Lis',receiver_id:'',workmode:'request',device_system_name:'',driver_system_name:'',auto_department:'',enabled:1,notes:''};
+  const f=(k,l,extra='')=>`<label>${l}<input id="f_${k}" value="${esc(d[k])}" ${extra}></label>`;
+  const sel=(k,l,opts)=>`<label>${l}<select id="f_${k}">${opts.map(([v,t])=>`<option value="${v}" ${d[k]==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  $('#dlg').innerHTML = `<h2>${id?'Прибор: '+esc(d.name):'Новый прибор'}</h2><div class="form">
+    ${f('name','Название')}${sel('protocol','Протокол',[['astm','ASTM (Maglumi, Biossays…)'],['hl7','HL7 / MLLP (Mindray…)']])}
+    ${sel('mode','Режим',[['server','Сервер — прибор подключается к нам'],['client','Клиент — мы подключаемся к прибору']])}
+    ${f('host','Адрес (для сервера — привязка, 0.0.0.0 = все)')}
+    ${f('port','Порт','type="number"')}${sel('encoding','Кодировка',[['windows-1251','windows-1251'],['utf-8','utf-8'],['latin-1','latin-1']])}
+    ${f('sender_id','Наш ID (Sender / ApplicationId)')}${f('receiver_id','ID прибора (Receiver / FacilityId)')}
+    ${sel('workmode','Режим работы',[['request','Отвечать на запросы по штрихкоду'],['only_send','Только результаты']])}
+    ${sel('enabled','Состояние',[[1,'Включён'],[0,'Отключён']])}
+    ${f('device_system_name','SystemName прибора в Alpaca (device)','class="full"')}
+    ${f('driver_system_name','SystemName драйвера в Alpaca (driver)','class="full"')}
+    ${f('auto_department','Автосоздание направления: ID отделения (экспериментально, обычно пусто)')}
+    <label class="full">Заметки<textarea id="f_notes" rows="2">${esc(d.notes)}</textarea></label></div>
+    <div class="row" style="margin-top:14px">${id?`<button class="btn red" onclick="delDev(${id})">Удалить</button>`:''}<div class="sp"></div>
+    <button class="btn ghost" onclick="$('#dlg').close()">Отмена</button><button class="btn" onclick="saveDev(${id})">Сохранить</button></div>`;
+  $('#dlg').showModal();
+}
+async function saveDev(id){
+  const g=k=>$('#f_'+k).value, b={};
+  ['name','protocol','mode','host','encoding','sender_id','receiver_id','workmode','device_system_name','driver_system_name','auto_department','notes'].forEach(k=>b[k]=g(k));
+  b.port=+g('port'); b.enabled=+g('enabled');
+  await act(async()=>{ await api(id?'/devices/'+id:'/devices',{method:id?'PUT':'POST',body:b}); $('#dlg').close(); toast('Сохранено'); await refreshStatus(); render(); });
+}
+async function delDev(id){ if(!confirm('Удалить прибор? Накопленные результаты останутся в базе.')) return;
+  await act(async()=>{ await api('/devices/'+id,{method:'DELETE'}); $('#dlg').close(); await refreshStatus(); render(); }); }
+async function checkDev(id,name){ await act(async()=>{
+  const r=await api('/devices/'+id+'/check',{method:'POST'});
+  $('#dlg').innerHTML=`<h2>Проверка связи: ${esc(name)}</h2>
+   <p style="font-weight:600;color:var(${r.ok?'--ok':'--err'})">${r.ok?'✔ Связь в порядке':'✖ Есть проблема'} <span class="mut small">· ${r.ms} мс</span></p>
+   <div class="kv">${r.checks.map(c=>`<span>${c.ok===true?'✔':c.ok===false?'✖':'…'} ${esc(c.name)}</span><span style="${c.ok===false?'color:var(--err)':''}">${esc(c.detail)}</span>`).join('')}</div>
+   <div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost" onclick="$('#dlg').close()">Закрыть</button><button class="btn" onclick="checkDev(${id},'${esc(name)}')">Повторить</button></div>`;
+  if(!$('#dlg').open) $('#dlg').showModal(); }); }
+async function restartDev(id){ await act(async()=>{ await api('/devices/'+id+'/restart',{method:'POST'}); toast('Перезапущен'); await refreshStatus(); render(); }); }
+function importReg(){
+  $('#dlg').innerHTML=`<h2>Импорт из DriversManager</h2><p class="mut">Выберите <b>DriversRegistry.xml</b>. Приборы добавятся (существующие по SystemName пропускаются). Для серверных приборов адрес привязки будет 0.0.0.0.</p>
+   <input type="file" id="regf" accept=".xml"><div id="regout" class="small" style="margin-top:10px"></div>
+   <div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost" onclick="$('#dlg').close()">Закрыть</button><button class="btn" onclick="doImportReg()">Импортировать</button></div>`;
+  $('#dlg').showModal();
+}
+async function doImportReg(){
+  const f=$('#regf').files[0]; if(!f) return toast('Выберите файл');
+  const fd=new FormData(); fd.append('file',f);
+  await act(async()=>{ const r=await api('/import/registry',{method:'POST',body:fd});
+    $('#regout').innerHTML = `<b>Добавлено:</b> ${esc(r.added.join(', ')||'—')}<br><b>Пропущено:</b> ${esc(r.skipped.join('; ')||'—')}`;
+    await refreshStatus(); });
+}
+async function showRaw(id,name){
+  const rows = await api('/raw?device_id='+id+'&limit=150');
+  $('#dlg').innerHTML=`<h2>Обмен: ${esc(name)}</h2><div class="mut small">Последние 150 фрагментов. ← от прибора, → ответ LabBridge</div>
+   <pre>${rows.length?rows.reverse().map(r=>`${new Date(r.ts*1000).toLocaleTimeString('ru-RU')} ${r.direction==='rx'?'←':'→'} ${esc(r.data)}`).join('\n'):'Пока пусто'}</pre>
+   <div class="row" style="margin-top:12px"><div class="sp"></div><button class="btn" onclick="$('#dlg').close()">Закрыть</button></div>`;
+  $('#dlg').showModal(); const p=$('#dlg pre'); p.scrollTop=p.scrollHeight;
+}
+
+// ------------------------------------------------------------------ Результаты
+let rf = {status:'',q:''};
+async function renderResults(keep){
+  if(!keep) $('#main').innerHTML = `<div class="card"><div class="row">
+     <h2 style="margin:0">Результаты</h2><div class="sp"></div>
+     <select id="rf_status" onchange="rf.status=this.value;renderResults(1)"><option value="">Все статусы</option>${Object.entries(RES_RU).map(([k,v])=>`<option value="${k}" ${rf.status===k?'selected':''}>${v}</option>`).join('')}</select>
+     <input id="rf_q" placeholder="Штрихкод или код теста" value="${esc(rf.q)}" oninput="rf.q=this.value;clearTimeout(rf.t);rf.t=setTimeout(()=>renderResults(1),300)">
+     <button class="btn ghost" onclick="retryAll()">Повторить проблемные</button></div>
+     <div id="unm"></div><div id="rtab" style="margin-top:10px"></div></div>`;
+  const [rows, unm] = await Promise.all([api(`/results?status=${rf.status}&q=${encodeURIComponent(rf.q)}&limit=300`), api('/unmapped')]);
+  $('#unm').innerHTML = unm.length ? `<div class="warnbox"><b>Нет привязки тестов</b> — результаты ждут, пока вы добавите привязку:<br>
+    ${unm.map(u=>`<span class="tag unmapped" style="cursor:pointer;margin:3px 4px 0 0" onclick="addColl(${esc(JSON.stringify(u))})">${esc(u.device)}: ${esc(u.code)} ×${u.n} →</span>`).join('')}</div>` : '';
+  $('#rtab').innerHTML = `<table><tr><th>Принят</th><th>Прибор</th><th>Штрихкод</th><th>Тест</th><th>Значение</th><th>Статус</th><th></th></tr>
+   ${rows.map(r=>`<tr><td class="small">${fmtT(r.received_at)}</td><td>${esc(r.device)}</td><td class="mono">${esc(r.barcode)}</td><td>${esc(r.code)}</td>
+     <td><b>${esc(r.value)}</b> <span class="mut small">${esc(r.unit)}</span></td>
+     <td><span class="tag ${r.status}">${RES_RU[r.status]||r.status}</span>${r.last_error?`<div class="small mut">${esc(r.last_error)}</div>`:''}</td>
+     <td>${['sent'].includes(r.status)?'':`<button class="btn ghost" onclick="retryOne(${r.id})">↻</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Нет данных</td></tr>'}</table>`;
+}
+async function retryOne(id){ await act(async()=>{ await api('/results/retry',{method:'POST',body:{ids:[id]}}); toast('В очереди'); setTimeout(()=>renderResults(1),800); }); }
+async function retryAll(){ await act(async()=>{ const r=await api('/results/retry',{method:'POST',body:{}}); toast('Поставлено в очередь: '+r.queued); setTimeout(()=>renderResults(1),800); }); }
+function addColl(u){
+  $('#dlg').innerHTML=`<h2>Привязать тест</h2><p class="mut">Прибор <b>${esc(u.device)}</b> присылает код <b>${esc(u.code)}</b>. Укажите ID теста в Alpaca (SystemEntityId).</p>
+   <div class="form"><label>Код прибора<input id="c_code" value="${esc(u.code)}"></label><label>ID теста в Alpaca<input id="c_id" type="number" autofocus></label></div>
+   <div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost" onclick="$('#dlg').close()">Отмена</button><button class="btn" id="c_ok">Сохранить</button></div>`;
+  $('#c_ok').onclick=()=>act(async()=>{ await api('/collations',{method:'POST',body:{kind:'test',code:$('#c_code').value,entity_id:+$('#c_id').value,device_system_name:u.device_system_name,driver_system_name:u.driver_system_name}}); $('#dlg').close(); toast('Привязано, результаты отправляются'); setTimeout(()=>renderResults(1),1000); });
+  $('#dlg').showModal();
+}
+
+// ------------------------------------------------------------------ Справочники
+let dk='test', dq='';
+async function renderDict(keep){
+  if(!keep) $('#main').innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Справочники</h2><div class="sp"></div>
+    <select onchange="dk=this.value;renderDict(1)"><option value="test">Тесты</option><option value="mu">Единицы измерения</option><option value="biomaterial">Биоматериалы</option></select>
+    <input placeholder="Поиск" oninput="dq=this.value;clearTimeout(rf.t);rf.t=setTimeout(()=>renderDict(1),300)">
+    <button class="btn ghost" onclick="importDefault()">Импорт Default/*.json</button>
+    <button class="btn ghost" onclick="syncAlpaca()">Скачать из Alpaca</button></div>
+    <div class="mut small" style="margin:8px 0">Привязка «код прибора → ID в Alpaca». Тесты привязаны к конкретному прибору (SystemName).</div><div id="dtab"></div></div>`;
+  const rows = await api(`/collations?kind=${dk}&q=${encodeURIComponent(dq)}&limit=500`);
+  const devname = sn => (S.devices.find(d=>d.device_system_name===sn)||{}).name || (sn?sn.slice(0,8)+'…':'общий');
+  $('#dtab').innerHTML=`<table><tr><th>Код</th><th>ID в Alpaca</th><th>Прибор</th><th></th></tr>${rows.map(r=>`<tr><td>${esc(r.code)}</td><td class="mono">${r.entity_id}</td><td class="small">${esc(devname(r.device_system_name))}</td><td><button class="btn ghost" onclick="delColl(${r.id})">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Пусто — импортируйте Default/*.json из DriversManager</td></tr>'}</table>`;
+}
+async function delColl(id){ await act(async()=>{ await api('/collations/'+id,{method:'DELETE'}); renderDict(1); }); }
+function importDefault(){
+  $('#dlg').innerHTML=`<h2>Импорт справочников</h2><p class="mut">Выберите сразу <b>tests.json, mu.json, biomaterials.json</b> из папки DriversManager\\Default.</p>
+   <input type="file" id="deff" accept=".json" multiple><div id="defout" class="small" style="margin-top:10px"></div>
+   <div class="row" style="margin-top:14px"><div class="sp"></div><button class="btn ghost" onclick="$('#dlg').close();renderDict(1)">Закрыть</button><button class="btn" onclick="doImportDef()">Импортировать</button></div>`;
+  $('#dlg').showModal();
+}
+async function doImportDef(){
+  const fs=$('#deff').files; if(!fs.length) return toast('Выберите файлы');
+  const fd=new FormData(); [...fs].forEach(f=>fd.append('files',f));
+  await act(async()=>{ const r=await api('/import/default',{method:'POST',body:fd}); $('#defout').innerHTML=Object.entries(r).map(([k,v])=>`${esc(k)}: ${esc(v)}`).join('<br>'); });
+}
+async function syncAlpaca(){ await act(async()=>{ toast('Загрузка…'); const r=await api('/alpaca/sync',{method:'POST'}); toast(`Загружено: ${r.imported}`+(r.errors.length?` · ошибок: ${r.errors.length}`:'')); if(r.errors.length) alert(r.errors.join('\n')); renderDict(1); }); }
+
+// ------------------------------------------------------------------ Журнал
+let lf='';
+async function renderLog(keep){
+  if(!keep) $('#main').innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Журнал событий</h2><div class="sp"></div>
+    <select onchange="lf=this.value;renderLog(1)"><option value="">Всё, кроме отладки</option><option value="error">Ошибки</option><option value="warn">Предупреждения</option><option value="info">Информация</option><option value="debug">Отладка (тела запросов к Alpaca)</option></select></div><div id="ltab" style="margin-top:10px"></div></div>`;
+  const rows=await api('/events?limit=300&level='+lf);
+  $('#ltab').innerHTML=`<table><tr><th>Время</th><th>Прибор</th><th>Тип</th><th>Сообщение</th></tr>${rows.map(r=>`<tr><td class="small" style="white-space:nowrap">${fmtT(r.ts)}</td><td>${esc(r.device||'')}</td><td><span class="tag ${r.level==='error'?'error':r.level==='warn'?'unmapped':''}">${esc(r.kind)}</span></td><td class="${r.level==='debug'?'mono':''}" style="white-space:pre-wrap">${esc(r.message)}</td></tr>`).join('')}</table>`;
+}
+
+// ------------------------------------------------------------------ Настройки
+async function renderSettings(){
+  const s=await api('/settings');
+  const f=(k,l,t='text')=>`<label>${l}<input id="s_${k}" type="${t}" value="${esc(s[k])}"></label>`;
+  $('#main').innerHTML=`<div class="card"><h2>Подключение к Alpaca</h2><div class="form">
+    ${f('alpaca_url','Адрес сервера','text')}${f('org_id','OrgID (если требуется)')}
+    ${f('username','Логин')}${f('password','Пароль','password')}
+    <label class="full">Статический токен (вместо логина/пароля, если выдан)<input id="s_static_token" type="password" value="${esc(s.static_token)}"></label></div>
+    <details style="margin-top:12px"><summary class="mut">Пути API и прочее</summary><div class="form" style="margin-top:8px">
+    ${f('path_signin','signIn')}${f('path_drivers','Drivers')}${f('path_orders','Orders')}${f('path_results','Results')}
+    ${f('max_attempts','Макс. попыток отправки')}${f('raw_keep_days','Хранить обмен с приборами, дней')}${f('events_keep_days','Хранить журнал, дней')}
+    <label>Проверять TLS-сертификат<select id="s_verify_tls"><option value="1" ${s.verify_tls==='1'?'selected':''}>Да</option><option value="0" ${s.verify_tls==='0'?'selected':''}>Нет</option></select></label>
+    <label>Писать тела запросов к Alpaca в журнал<select id="s_log_bodies"><option value="1" ${s.log_bodies==='1'?'selected':''}>Да (на время наладки)</option><option value="0" ${s.log_bodies==='0'?'selected':''}>Нет</option></select></label></div></details>
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="saveSettings()">Сохранить</button><button class="btn ghost" onclick="testAlpaca()">Проверить подключение</button><span id="stest" class="small"></span></div></div>`;
+}
+async function saveSettings(){ const b={}; $('#main').querySelectorAll('[id^=s_]').forEach(e=>b[e.id.slice(2)]=e.value);
+  await act(async()=>{ await api('/settings',{method:'PUT',body:b}); toast('Сохранено'); }); }
+async function testAlpaca(){ await saveSettings(); const r=await api('/alpaca/test',{method:'POST'}); $('#stest').innerHTML=`<span style="color:var(--${r.ok?'ok':'err'})">${r.ok?'✔':'✘'} ${esc(r.message)}</span>`; refreshStatus(); }
+
+// ------------------------------------------------------------------ каркас
+function render(){ ({dash:()=>renderDash(0),devices:renderDevices,results:()=>renderResults(0),dict:()=>renderDict(0),log:()=>renderLog(0),settings:renderSettings}[tab]||renderDevices)(); }
+let ticking=false;
+async function tick(){
+  // по одному запросу за раз и не в фоновой вкладке: у шлюза/VPN бывает лимит на число новых соединений
+  if(ticking || document.hidden) return; ticking=true;
+  try{
+    await refreshStatus();
+    if(tab==='dash') await renderDash(1); else if(tab==='devices' && !$('#dlg').open) await renderDevices(); else if(tab==='results'&&!$('#dlg').open) await renderResults(1); else if(tab==='log') await renderLog(1);
+  } finally { ticking=false; }
+}
+(async()=>{ if(window.__BOOT__){ S=window.__BOOT__; applyStatus(); } else await refreshStatus(); await render(); wsConnect(); setInterval(tick, 15000); })();
+</script>
+</body>
+</html>
